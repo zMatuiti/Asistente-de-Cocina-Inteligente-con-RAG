@@ -73,4 +73,4 @@ El *system prompt* ha sido diseñado para evitar alucinaciones. El asistente es 
 ## 📝 Notas de Desarrollo
 
 - El modelo de embeddings tiene un límite estricto de 512 tokens. Por ello, las recetas se limitan a sus primeros 1500 caracteres.
-- Ante consultas con ingredientes incompatibles que no existen en la base de datos, el modelo de 3B parámetros puede intentar ser más creativo de lo deseado (*alignment tax*). El prompt está diseñado para mitigar esto en la mayor medida posible.
+- Ante consultas con ingredientes incompatibles que no existen en la base de datos, el modelo de 3B parámetros puede intentar ser más creativo de lo deseado. El prompt está diseñado para mitigar esto en la mayor medida posible.
