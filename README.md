@@ -1,60 +1,76 @@
-# AI Kitchen Assistant - RAG Project
+# 🍳 Asistente de Cocina Inteligente (RAG Local)
 
-Tarea 1 de Agentic-AI, Universidad de Concepción.
-Matías Tirado López — Mayo 2026.
+**Asignatura:** Agentic AI  
+**Universidad:** Universidad de Concepción — Facultad de Ingeniería  
+**Autor:** Matías Tirado López
 
-## De que trata
+---
 
-Un asistente de cocina con RAG (Retrieval-Augmented Generation). 
-Le haces preguntas sobre recetas, y te responde basado en los datos del archivo recipes.csv.
-No alucina (bueno, intenta no hacerlo) porque solo usa el contexto que recupera de la base vectorial.
+## 📖 Descripción del Proyecto
 
-## Requisitos
+Este proyecto implementa un sistema RAG (*Retrieval-Augmented Generation*) diseñado para actuar como un asistente de cocina inteligente. El objetivo principal es recuperar recetas relevantes basadas en consultas de usuarios, por ejemplo:
 
-- Python 3.13 (o 3.10+, deberia funcionar igual)
-- Ollama instalado en el sistema (https://ollama.com)
-- Los modelos:
-  - `mxbai-embed-large` (para los embeddings)
-  - `llama3.2:3b` (para las respuestas)
+- estofados
+- restricciones dietéticas como intolerancia al gluten
+- recetas basadas en ingredientes sobrantes
 
-## Instalacion
+Luego, el sistema genera una respuesta conversacional precisa apoyándose en el contexto recuperado.
 
-1. Clona o descarga la carpeta.
+Para garantizar la privacidad y el rendimiento en hardware limitado, todo el pipeline se ejecuta 100% de forma local, sin dependencias de APIs de pago ni servicios en la nube externos.
 
-2. Instala las dependencias:
+## ⚙️ Arquitectura y Pila Tecnológica
 
-```bash
-pip install -r requirements.txt
-```
+El sistema sigue un flujo clásico de RAG e interactúa con las siguientes tecnologías:
 
-3. Descarga los modelos con Ollama (esto pesa como 2GB aprox cada uno):
+- **Python:** Lenguaje principal del pipeline.
+- **Ollama:** Motor para la ejecución local de los modelos, aprovechando la aceleración por hardware.
+- **mxbai-embed-large:** Modelo de embeddings eficiente y de bajo consumo de memoria.
+- **ChromaDB:** Base de datos vectorial utilizada para la persistencia local en disco en `./chroma_db`.
+- **llama3.2:3b:** Modelo de lenguaje (LLM) ligero de 3 billones de parámetros, seleccionado para inferencia rápida en GPUs de gama media.
+- **Dataset:** Archivo `recipes.csv`. Las recetas se truncan a 1500 caracteres para optimizar la ventana de contexto de los embeddings.
+
+## 🚀 Instalación y Requisitos Previos
+
+### 1. Instalar Ollama y modelos
+
+Primero, asegúrate de tener [Ollama](https://ollama.com/) instalado en tu sistema. Luego, descarga los modelos necesarios ejecutando en tu terminal:
 
 ```bash
 ollama pull mxbai-embed-large
 ollama pull llama3.2:3b
 ```
 
-4. Abri el notebook:
+### 2. Entorno de Python
+
+Se recomienda utilizar un entorno virtual. Instala las dependencias necesarias:
 
 ```bash
-jupyter notebook Tarea_1.ipynb
+pip install -r requirements.txt
 ```
 
-5. Ejecuta las celdas en orden. La primera vez crea la base de datos vectorial en la carpeta `chroma_db/`, asi que si la corres de nuevo ya la va a encontrar y no tarda tanto.
+Si prefieres instalar manualmente, al menos asegúrate de contar con `chromadb`, `pandas` y las librerías adicionales que utilice el notebook.
 
-## Estructura de archivos
+## 🛠️ Uso
 
-```
-Tarea_1.ipynb      # el notebook con todo el codigo
-recipes.csv        # las recetas (id, content)
-chroma_db/         # se genera solo al ejecutar
-requirements.txt   # las librerias necesarias
-README.md          # esto
-```
+1. Asegúrate de que el archivo `recipes.csv` se encuentre en el directorio raíz.
+2. Ejecuta el script principal o abre el Jupyter Notebook del proyecto.
+3. El sistema realizará el procesamiento inicial:
+   - lectura y truncado de recetas
+   - generación de embeddings
+   - guardado en ChromaDB local
+4. Ingresa tu consulta en inglés, por ejemplo: `I want to make a chicken stew. What recipe do you recommend?`
+5. El sistema recuperará los 3 fragmentos más relevantes ($k=3$) y el LLM generará una respuesta basada estrictamente en ese contexto para evitar alucinaciones.
 
-## Notas
+## 📊 Casos de Uso Soportados
 
-- Los prompts estan en ingles porque las recetas estan en ingles, pero el codigo en si tiene comentarios en español.
-- Si sale error de "model not found", fue porque no corriste `ollama pull`.
-- La base vectorial se guarda en disco para no tener que regenerar los embeddings cada vez.
-- Mi python es 3.13.9 por si preguntan en la correccion.
+El *system prompt* ha sido diseñado para evitar alucinaciones. El asistente es capaz de:
+
+- recomendar recetas directas
+- sugerir alternativas para restricciones dietéticas, por ejemplo masas de coliflor para dietas sin gluten
+- consolidar recetas basadas en un ingrediente específico
+- rechazar educadamente consultas fuera de dominio, por ejemplo intentar cocinar rocas espaciales
+
+## 📝 Notas de Desarrollo
+
+- El modelo de embeddings tiene un límite estricto de 512 tokens. Por ello, las recetas se limitan a sus primeros 1500 caracteres.
+- Ante consultas con ingredientes incompatibles que no existen en la base de datos, el modelo de 3B parámetros puede intentar ser más creativo de lo deseado (*alignment tax*). El prompt está diseñado para mitigar esto en la mayor medida posible.
